@@ -71,8 +71,110 @@ class Webmetic {
         // Get script placement option
         $placement = get_option( 'webmetic_script_placement', 'footer' );
         $hook = ( $placement === 'header' ) ? 'wp_head' : 'wp_footer';
-        
+
         $this->add_action( $hook, $this, 'add_tracking_script' );
+
+        // Exclude Webmetic script from caching/optimization plugins.
+        // These filters are no-ops when the respective plugin is not installed.
+        $this->register_cache_plugin_exclusions();
+    }
+
+    /**
+     * Register exclusion filters for popular caching and optimization plugins.
+     *
+     * Caching plugins can strip the query-string account ID from the script URL
+     * or otherwise mangle the tag, breaking tracking. These filters tell each
+     * plugin to leave the Webmetic script alone.
+     *
+     * @since    1.0.3
+     * @access   private
+     */
+    private function register_cache_plugin_exclusions() {
+        // WP Rocket
+        add_filter( 'rocket_exclude_js', array( $this, 'exclude_js_array' ) );
+        add_filter( 'rocket_delay_js_exclusions', array( $this, 'exclude_js_array' ) );
+        add_filter( 'rocket_exclude_defer_js', array( $this, 'exclude_js_array' ) );
+        add_filter( 'rocket_minify_excluded_external_js', array( $this, 'exclude_js_array' ) );
+
+        // LiteSpeed Cache
+        add_filter( 'litespeed_optimize_js_excludes', array( $this, 'exclude_js_array' ) );
+        add_filter( 'litespeed_optm_js_defer_exc', array( $this, 'exclude_js_array' ) );
+        add_filter( 'litespeed_optm_gm_js_exc', array( $this, 'exclude_js_array' ) );
+
+        // Perfmatters
+        add_filter( 'perfmatters_delay_js_exclusions', array( $this, 'exclude_js_array' ) );
+        add_filter( 'perfmatters_defer_js_exclusions', array( $this, 'exclude_js_array' ) );
+        add_filter( 'perfmatters_minify_js_exclusions', array( $this, 'exclude_js_array' ) );
+
+        // SG Optimizer (SiteGround)
+        add_filter( 'sgo_javascript_combine_excluded_external_paths', array( $this, 'exclude_js_array' ) );
+
+        // FlyingPress
+        add_filter( 'flying_press_exclude_from_minify:js', array( $this, 'exclude_js_array' ) );
+
+        // Autoptimize (comma-separated string, not array)
+        add_filter( 'autoptimize_filter_js_exclude', array( $this, 'exclude_js_autoptimize' ) );
+
+        // W3 Total Cache (per-tag filter)
+        add_filter( 'w3tc_minify_js_do_tag_minification', array( $this, 'exclude_js_w3tc' ), 10, 3 );
+
+        // Swift Performance
+        add_filter( 'swift_performance_script_src', array( $this, 'exclude_js_swift' ) );
+    }
+
+    /**
+     * Exclude Webmetic script by appending to an array of exclusion patterns.
+     *
+     * Works for: WP Rocket, LiteSpeed Cache, Perfmatters, SG Optimizer, FlyingPress.
+     *
+     * @since    1.0.3
+     * @param    array $exclusions Existing exclusion patterns.
+     * @return   array             Modified exclusion patterns.
+     */
+    public function exclude_js_array( $exclusions ) {
+        $exclusions[] = 't.webmetic.de/iav.js';
+        return $exclusions;
+    }
+
+    /**
+     * Exclude Webmetic script from Autoptimize (comma-separated string).
+     *
+     * @since    1.0.3
+     * @param    string $exclude Existing comma-separated exclusion string.
+     * @return   string          Modified exclusion string.
+     */
+    public function exclude_js_autoptimize( $exclude ) {
+        return $exclude . ', t.webmetic.de/iav.js';
+    }
+
+    /**
+     * Exclude Webmetic script from W3 Total Cache minification.
+     *
+     * @since    1.0.3
+     * @param    bool   $do_minify Whether to minify this tag.
+     * @param    string $tag       The full script HTML tag.
+     * @param    string $file      The script URL.
+     * @return   bool              False to skip minification for Webmetic.
+     */
+    public function exclude_js_w3tc( $do_minify, $tag, $file ) {
+        if ( strpos( $file, 't.webmetic.de/iav.js' ) !== false ) {
+            return false;
+        }
+        return $do_minify;
+    }
+
+    /**
+     * Exclude Webmetic script from Swift Performance JS merging.
+     *
+     * @since    1.0.3
+     * @param    string $src The script source URL.
+     * @return   string|false False to exclude, or the original URL.
+     */
+    public function exclude_js_swift( $src ) {
+        if ( strpos( $src, 't.webmetic.de/iav.js' ) !== false ) {
+            return false;
+        }
+        return $src;
     }
 
     /**
@@ -94,9 +196,12 @@ class Webmetic {
             // Sanitize the account ID
             $account_id = sanitize_text_field( $account_id );
             
-            // Output script tag directly to avoid WordPress adding ID attribute
+            // Output script tag with optimization-exclusion attributes.
+            // data-no-optimize: respected by WP Rocket, Autoptimize, LiteSpeed, and others.
+            // data-no-minify:   respected by Autoptimize and others.
+            // data-cfasync:     respected by Cloudflare Rocket Loader.
             $script_url = 'https://t.webmetic.de/iav.js?id=' . urlencode( $account_id );
-            echo '<script src="' . esc_url( $script_url ) . '" async></script>' . "\n";
+            echo '<script src="' . esc_url( $script_url ) . '" async data-no-optimize="1" data-no-minify="1" data-cfasync="false"></script>' . "\n";
         }
     }
 

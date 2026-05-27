@@ -2,9 +2,9 @@
 Contributors: webmetic
 Tags: analytics, webmetic, statistics, visitor tracking, performance
 Requires at least: 5.2
-Tested up to: 6.8
-Stable tag: 1.0.2
-Requires PHP: 7.2
+Tested up to: 7.0
+Stable tag: 1.0.3
+Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,12 @@ The plugin itself only adds the script to your website. Please ensure you comply
 2. Settings page with Account ID entered
 
 == Changelog ==
+
+= 1.0.3 =
+* WordPress 7.0 compatibility
+* Updated minimum PHP requirement to 7.4
+* Added automatic compatibility with popular caching and optimization plugins (WP Rocket, LiteSpeed Cache, Autoptimize, W3 Total Cache, Perfmatters, SG Optimizer, FlyingPress, Swift Performance, and Cloudflare)
+* Fixed issue where caching plugins could strip the Account ID from the tracking script URL
 
 = 1.0.2 =
 * Fix WordPress.org plugin review compliance issues
