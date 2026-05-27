@@ -173,7 +173,7 @@ class Webmetic_Admin {
                         ),
                     )
                 ),
-                esc_url( 'https://webmetic.de/dashboard/?menu=tracking_code' )
+                esc_url( 'https://app.webmetic.de/?menu=tracking_code' )
             );
             ?>
         </p>
