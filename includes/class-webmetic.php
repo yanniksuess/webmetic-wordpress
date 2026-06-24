@@ -197,26 +197,21 @@ class Webmetic {
             $session_recording = ( '1' === get_option( 'webmetic_session_recording', '0' ) );
             $account_id_js     = wp_json_encode( $account_id );
 
-            // Output IIFE bootstrap loader.
+            // Build IIFE bootstrap loader.
             // Sets account ID on the `webmetic` namespace before loading the SDK,
             // preventing the document.currentScript overwrite bug.
-            // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- static JS, only dynamic value is $account_id_js (JSON-encoded)
-            echo '<script>' . "\n";
-            echo '(function(w,e,b,m,E,t,i,c){' . "\n";
-            echo '  if(!w[E]){' . "\n";
-            echo '    w[E]=function(){(w[E].q=w[E].q||[]).push(arguments)};' . "\n";
-            if ( $session_recording ) {
-                echo '    w[E].aid=t; w[E].sr=true; w[E].q=[];' . "\n";
-            } else {
-                echo '    w[E].aid=t; w[E].q=[];' . "\n";
-            }
-            echo '    c=e.createElement(b); i=e.getElementsByTagName(b)[0];' . "\n";
-            echo '    c.async=1; c.src=m;' . "\n";
-            echo '    i.parentNode.insertBefore(c,i);' . "\n";
-            echo '  }' . "\n";
-            echo '}(window,document,\'script\',\'https://t.webmetic.de/iav.js\',\'webmetic\',' . $account_id_js . '));' . "\n";
-            // phpcs:enable
-            echo '</script>' . "\n";
+            $sr_prop = $session_recording ? 'w[E].sr=true; ' : '';
+            $js  = '(function(w,e,b,m,E,t,i,c){' . "\n";
+            $js .= '  if(!w[E]){' . "\n";
+            $js .= '    w[E]=function(){(w[E].q=w[E].q||[]).push(arguments)};' . "\n";
+            $js .= '    w[E].aid=t; ' . $sr_prop . 'w[E].q=[];' . "\n";
+            $js .= '    c=e.createElement(b); i=e.getElementsByTagName(b)[0];' . "\n";
+            $js .= '    c.async=1; c.src=m;' . "\n";
+            $js .= '    i.parentNode.insertBefore(c,i);' . "\n";
+            $js .= '  }' . "\n";
+            $js .= '}(window,document,\'script\',\'https://t.webmetic.de/iav.js\',\'webmetic\',' . $account_id_js . '));';
+
+            wp_print_inline_script_tag( $js );
         }
     }
 
