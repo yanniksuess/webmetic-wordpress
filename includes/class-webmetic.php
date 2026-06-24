@@ -118,8 +118,6 @@ class Webmetic {
         // W3 Total Cache (per-tag filter)
         add_filter( 'w3tc_minify_js_do_tag_minification', array( $this, 'exclude_js_w3tc' ), 10, 3 );
 
-        // Swift Performance
-        add_filter( 'swift_performance_script_src', array( $this, 'exclude_js_swift' ) );
     }
 
     /**
@@ -161,20 +159,6 @@ class Webmetic {
             return false;
         }
         return $do_minify;
-    }
-
-    /**
-     * Exclude Webmetic script from Swift Performance JS merging.
-     *
-     * @since    1.0.3
-     * @param    string $src The script source URL.
-     * @return   string|false False to exclude, or the original URL.
-     */
-    public function exclude_js_swift( $src ) {
-        if ( strpos( $src, 't.webmetic.de/iav.js' ) !== false ) {
-            return false;
-        }
-        return $src;
     }
 
     /**

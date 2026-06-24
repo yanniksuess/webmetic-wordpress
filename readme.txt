@@ -1,9 +1,9 @@
 === Webmetic ===
 Contributors: webmetic
 Tags: analytics, webmetic, statistics, visitor tracking, performance
-Requires at least: 5.2
+Requires at least: 5.7
 Tested up to: 7.0
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -81,10 +81,13 @@ The plugin itself only adds the script to your website. Please ensure you comply
 
 == Changelog ==
 
-= 1.0.4 =
+= 1.0.5 =
 * Replaced bare script tag with IIFE bootstrap loader to fix account ID overwrite bug with tag managers and double-includes
-* Added session recording toggle (optional, off by default)
+* Added Session Replay toggle (optional, off by default)
 * Account ID is now set on the `webmetic` namespace before SDK loads, eliminating reliance on `document.currentScript`
+* CSP-compatible inline script via `wp_print_inline_script_tag()`
+* Bumped minimum WordPress version to 5.7
+* Removed dead Swift Performance exclusion filter
 
 = 1.0.3 =
 * WordPress 7.0 compatibility
