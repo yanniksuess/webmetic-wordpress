@@ -195,7 +195,7 @@ class Webmetic {
             $js .= '  }' . "\n";
             $js .= '}(window,document,\'script\',\'https://t.webmetic.de/iav.js\',\'webmetic\',' . $account_id_js . '));';
 
-            wp_print_inline_script_tag( $js );
+            wp_print_inline_script_tag( $js, array( 'id' => 'webmetic-bootstrap' ) );
         }
     }
 

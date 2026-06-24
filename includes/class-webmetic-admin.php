@@ -160,7 +160,7 @@ class Webmetic_Admin {
     /**
      * Sanitize checkbox input.
      *
-     * @since    1.0.4
+     * @since    1.0.5
      * @param    string    $input    The checkbox value.
      * @return   string              '1' or '0'.
      */
@@ -236,7 +236,7 @@ class Webmetic_Admin {
     /**
      * Session recording field callback.
      *
-     * @since    1.0.4
+     * @since    1.0.5
      */
     public function session_recording_field_callback() {
         $value = get_option( 'webmetic_session_recording', '0' );
