@@ -193,15 +193,30 @@ class Webmetic {
 
         // Only add script if account ID is set
         if ( ! empty( $account_id ) ) {
-            // Sanitize the account ID
-            $account_id = sanitize_text_field( $account_id );
-            
-            // Output script tag with optimization-exclusion attributes.
-            // data-no-optimize: respected by WP Rocket, Autoptimize, LiteSpeed, and others.
-            // data-no-minify:   respected by Autoptimize and others.
-            // data-cfasync:     respected by Cloudflare Rocket Loader.
-            $script_url = 'https://t.webmetic.de/iav.js?id=' . urlencode( $account_id );
-            echo '<script src="' . esc_url( $script_url ) . '" async data-no-optimize="1" data-no-minify="1" data-cfasync="false"></script>' . "\n";
+            $account_id        = sanitize_text_field( $account_id );
+            $session_recording = ( '1' === get_option( 'webmetic_session_recording', '0' ) );
+            $account_id_js     = wp_json_encode( $account_id );
+
+            // Output IIFE bootstrap loader.
+            // Sets account ID on the `webmetic` namespace before loading the SDK,
+            // preventing the document.currentScript overwrite bug.
+            // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- static JS, only dynamic value is $account_id_js (JSON-encoded)
+            echo '<script>' . "\n";
+            echo '(function(w,e,b,m,E,t,i,c){' . "\n";
+            echo '  if(!w[E]){' . "\n";
+            echo '    w[E]=function(){(w[E].q=w[E].q||[]).push(arguments)};' . "\n";
+            if ( $session_recording ) {
+                echo '    w[E].aid=t; w[E].sr=true; w[E].q=[];' . "\n";
+            } else {
+                echo '    w[E].aid=t; w[E].q=[];' . "\n";
+            }
+            echo '    c=e.createElement(b); i=e.getElementsByTagName(b)[0];' . "\n";
+            echo '    c.async=1; c.src=m;' . "\n";
+            echo '    i.parentNode.insertBefore(c,i);' . "\n";
+            echo '  }' . "\n";
+            echo '}(window,document,\'script\',\'https://t.webmetic.de/iav.js\',\'webmetic\',' . $account_id_js . '));' . "\n";
+            // phpcs:enable
+            echo '</script>' . "\n";
         }
     }
 

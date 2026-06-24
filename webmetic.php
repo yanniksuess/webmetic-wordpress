@@ -3,7 +3,7 @@
  * Plugin Name:       Webmetic
  * Plugin URI:        https://webmetic.de/docs/integrationen/wordpress
  * Description:       Adds Webmetic script to your WordPress site. Simply enter your Account ID in the settings.
- * Version:           1.0.3
+ * Version:           1.0.4
  * Requires at least: 5.2
  * Requires PHP:      7.4
  * Author:            Webmetic GmbH
@@ -20,7 +20,7 @@ if ( ! defined( 'WPINC' ) ) {
 }
 
 // Define plugin constants
-define( 'WEBMETIC_VERSION', '1.0.3' );
+define( 'WEBMETIC_VERSION', '1.0.4' );
 define( 'WEBMETIC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WEBMETIC_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -31,6 +31,7 @@ function webmetic_activate() {
     // Set default options
     add_option( 'webmetic_account_id', '' );
     add_option( 'webmetic_script_placement', 'footer' );
+    add_option( 'webmetic_session_recording', '0' );
 }
 register_activation_hook( __FILE__, 'webmetic_activate' );
 

@@ -67,3 +67,15 @@ msgstr "Einstellungen"
 #: includes/class-webmetic-admin.php:208
 msgid "Save Settings"
 msgstr "Einstellungen speichern"
+
+#: includes/class-webmetic-admin.php:85
+msgid "Session Replay"
+msgstr "Session Replay"
+
+#: includes/class-webmetic-admin.php:116
+msgid "Enable Session Replay"
+msgstr "Session Replay aktivieren"
+
+#: includes/class-webmetic-admin.php:119
+msgid "When enabled, Webmetic captures session replays for playback and analysis."
+msgstr "Wenn aktiviert, erfasst Webmetic Session Replays zur Wiedergabe und Analyse."

@@ -76,6 +76,18 @@ class Webmetic_Admin {
             )
         );
 
+        // Register session recording setting
+        register_setting(
+            'webmetic_settings',
+            'webmetic_session_recording',
+            array(
+                'type'              => 'string',
+                'description'       => __( 'Session Replay', 'webmetic' ),
+                'sanitize_callback' => array( $this, 'sanitize_checkbox' ),
+                'default'           => '0'
+            )
+        );
+
         add_settings_section(
             'webmetic_settings_section',
             __( 'Configuration', 'webmetic' ),
@@ -95,6 +107,14 @@ class Webmetic_Admin {
             'webmetic_script_placement',
             __( 'Script Placement', 'webmetic' ),
             array( $this, 'script_placement_field_callback' ),
+            'webmetic',
+            'webmetic_settings_section'
+        );
+
+        add_settings_field(
+            'webmetic_session_recording',
+            __( 'Session Replay', 'webmetic' ),
+            array( $this, 'session_recording_field_callback' ),
             'webmetic',
             'webmetic_settings_section'
         );
@@ -135,6 +155,17 @@ class Webmetic_Admin {
         }
         
         return 'footer';
+    }
+
+    /**
+     * Sanitize checkbox input.
+     *
+     * @since    1.0.4
+     * @param    string    $input    The checkbox value.
+     * @return   string              '1' or '0'.
+     */
+    public function sanitize_checkbox( $input ) {
+        return ( '1' === $input ) ? '1' : '0';
     }
 
     /**
@@ -198,6 +229,28 @@ class Webmetic_Admin {
         </select>
         <p class="description">
             <?php esc_html_e( 'Choose where to place the Webmetic script. Footer placement is recommended for better performance.', 'webmetic' ); ?>
+        </p>
+        <?php
+    }
+
+    /**
+     * Session recording field callback.
+     *
+     * @since    1.0.4
+     */
+    public function session_recording_field_callback() {
+        $value = get_option( 'webmetic_session_recording', '0' );
+        ?>
+        <label for="webmetic_session_recording">
+            <input type="checkbox"
+                   id="webmetic_session_recording"
+                   name="webmetic_session_recording"
+                   value="1"
+                   <?php checked( $value, '1' ); ?> />
+            <?php esc_html_e( 'Enable Session Replay', 'webmetic' ); ?>
+        </label>
+        <p class="description">
+            <?php esc_html_e( 'When enabled, Webmetic captures session replays for playback and analysis.', 'webmetic' ); ?>
         </p>
         <?php
     }

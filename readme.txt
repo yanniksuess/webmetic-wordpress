@@ -3,7 +3,7 @@ Contributors: webmetic
 Tags: analytics, webmetic, statistics, visitor tracking, performance
 Requires at least: 5.2
 Tested up to: 7.0
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -18,7 +18,8 @@ Webmetic is a simple and lightweight plugin that allows you to add the Webmetic 
 
 * Easy setup - just enter your Account ID
 * Lightweight and optimized for performance
-* Script loads asynchronously
+* Script loads asynchronously via IIFE bootstrap loader
+* Optional session recording toggle
 * Choose between header or footer placement
 * Admin-friendly settings page
 * Secure data handling
@@ -32,8 +33,7 @@ Webmetic is a simple and lightweight plugin that allows you to add the Webmetic 
 4. Save the settings
 5. The script will now be active on your website
 
-The plugin adds the following script to your website:
-`<script src="https://t.webmetic.de/iav.js?id=YOUR_ACCOUNT_ID" async></script>`
+The plugin adds a lightweight IIFE bootstrap loader that sets the account ID on the `webmetic` namespace and dynamically loads the SDK. This prevents issues with tag managers, double-includes, and caching plugins stripping the account ID.
 
 You can choose to place the script in either the header or footer (recommended for better performance).
 
@@ -80,6 +80,11 @@ The plugin itself only adds the script to your website. Please ensure you comply
 2. Settings page with Account ID entered
 
 == Changelog ==
+
+= 1.0.4 =
+* Replaced bare script tag with IIFE bootstrap loader to fix account ID overwrite bug with tag managers and double-includes
+* Added session recording toggle (optional, off by default)
+* Account ID is now set on the `webmetic` namespace before SDK loads, eliminating reliance on `document.currentScript`
 
 = 1.0.3 =
 * WordPress 7.0 compatibility
