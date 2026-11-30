@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Webmetic
- * Plugin URI:        https://webmetic.de/docs/integrationen/wordpress
+ * Plugin URI:        https://webmetic.de/docs/installation/wordpress
  * Description:       Adds Webmetic script to your WordPress site. Simply enter your Account ID in the settings.
  * Version:           1.0.5
  * Requires at least: 5.7
